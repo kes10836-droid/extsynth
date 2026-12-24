@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: "extsynth: Exterior-Algebraic Fault-Tolerant Quantum Chemistry Compiler"
+message: "If you use extsynth in your research, please cite the software and accompanying preprint."
+type: software
+version: "1.0.0"
+date-released: "2026-12-24"
+license: AGPL-3.0-or-later
+authors:
+  - family-names: "Kiselov"
+    given-names: "Oleksandr"
+    email: "kes10836@gmail.com"
+    affiliation: "Independent Researcher, Khmelnytskyi, Ukraine"
+keywords:
+  - quantum computing
+  - quantum chemistry
+  - fault-tolerant compilation
+  - T-count optimization
+  - OpenQASM 3.0
+  - exterior algebra
+  - Hamming-weight phasing
+preferred-citation:
+  type: article
+  title: "Exterior-Algebraic Compilation of Quantum Chemistry Hamiltonians: Affine Support Collapse and Free GL(3,2) CS-Absorption"
+  authors:
+    - family-names: "Kiselov"
+      given-names: "Oleksandr"
+      email: "kes10836@gmail.com"
+  year: 2026
