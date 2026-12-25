@@ -4,6 +4,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![OpenQASM 3.0](https://img.shields.io/badge/OpenQASM-3.0-informational.svg)](https://openqasm.com/)
 [![Zero Heavy SDK](https://img.shields.io/badge/dependencies-numpy%20%2B%20scipy-success.svg)](#installation)
+**Preprint (Zenodo, Open Access, DOI: `10.5281/zenodo.25629811`):** O. Kiselov, *Exterior-Algebraic Compilation of Quantum Chemistry Hamiltonians: Affine Support Collapse and Free GL(3,2) CS-Absorption* (2026) — [https://zenodo.org/records/25629811](https://zenodo.org/records/25629811)
 
 **`extsynth`** is a lightweight, zero-SDK-dependency fault-tolerant quantum compiler for molecular electronic-structure Hamiltonians and discrete Clifford+$T$ phase polynomials, exporting standards-compliant **OpenQASM 3.0** with built-in exact unitary and $\bmod 8$ verification.
 
@@ -106,6 +107,7 @@ print(report["extsynth"])
 - **Enterprise Scaling & R&D:** A high-throughput **C++20 / SIMD bitmask backend** targeting 50–100+ qubit active spaces ($10^5\text{--}10^6$ Pauli terms, Double Factorization, and Qubitization `SELECT` integration) is available for R&D partnerships and custom integration. Contact: **Oleksandr Kiselov** (`kes10836@gmail.com`).
 
 ## Citation
+**Preprint (Zenodo, Open Access, DOI: `10.5281/zenodo.25629811`):** O. Kiselov, *Exterior-Algebraic Compilation of Quantum Chemistry Hamiltonians: Affine Support Collapse and Free GL(3,2) CS-Absorption* (2026) — [https://zenodo.org/records/25629811](https://zenodo.org/records/25629811)
 
 If you use `extsynth` in academic research, please cite:
 
