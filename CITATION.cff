@@ -1,10 +1,11 @@
 cff-version: 1.2.0
 title: "extsynth: Exterior-Algebraic Fault-Tolerant Quantum Chemistry Compiler"
-message: "If you use extsynth in your research, please cite the software and accompanying preprint."
+message: "If you use extsynth in your research, please cite the software and accompanying Zenodo preprint."
 type: software
-version: "1.0.0"
-date-released: "2026-12-24"
+version: "1.1.0"
+date-released: "2026-12-26"
 license: AGPL-3.0-or-later
+repository-code: "https://github.com/kes10836-droid/extsynth"
 authors:
   - family-names: "Kiselov"
     given-names: "Oleksandr"
@@ -26,4 +27,5 @@ preferred-citation:
       given-names: "Oleksandr"
       email: "kes10836@gmail.com"
   year: 2026
-doi: "10.5281/zenodo.25629811"
+  doi: "10.5281/zenodo.25657716"
+  url: "https://zenodo.org/records/25657716"
