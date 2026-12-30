@@ -1,4 +1,4 @@
-"""Command-line interface for extsynth v1.1.0."""
+"""Command-line interface for extsynth v2.1.0."""
 
 import argparse
 import json
@@ -17,7 +17,7 @@ def _print_trotter_report(rep):
     print(f"  extsynth v1.1: {e['rz']:4d} R_Z, {e['toffoli']:4d} Toff -> {e['t_count']:7d} T ({e['vs_naive_pct']:+.1f}% vs Naive, {e['vs_hwp_pct']:+.1f}% vs HWP, {e['toffoli_vs_hwp_pct']:+.1f}% Toff)\n")
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="extsynth", description="Exterior-Algebraic Fault-Tolerant Quantum Chemistry Compiler (v1.1.0)")
+    parser = argparse.ArgumentParser(prog="extsynth", description="Exterior-Algebraic Fault-Tolerant Quantum Chemistry Compiler (v2.1.0)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     # compile

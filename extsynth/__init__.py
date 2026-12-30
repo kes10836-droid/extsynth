@@ -1,5 +1,5 @@
 """
-extsynth v1.1.0 — Exterior-Algebraic Fault-Tolerant Quantum Chemistry Compiler.
+extsynth v2.1.0 — Exterior-Algebraic Fault-Tolerant Quantum Chemistry Compiler.
 
 Two unified compilation engines with OpenQASM 3.0 export & exact verification:
   - Engine A (Continuous-Angle Trotter): Layer 1A O(m*d) Walsh-Hadamard Affine Collapse +
@@ -9,7 +9,7 @@ Two unified compilation engines with OpenQASM 3.0 export & exact verification:
     Clifford correction emission.
 """
 
-__version__ = "1.1.0"
+__version__ = "2.1.0"
 
 from .chemistry import (
     PRESET_MOLECULES,

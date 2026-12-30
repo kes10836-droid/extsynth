@@ -48,16 +48,17 @@ def _gf2_nullspace(M):
         ns.append(v)
     return np.array(ns, dtype=np.uint8) if ns else np.zeros((0, cols), dtype=np.uint8)
 
-def exact_phase_poly_mod8(A):
+def exact_phase_poly_mod8(A, signs=None):
     R, d = A.shape
-    c1 = np.array([int(A[:, i].sum()) % 8 for i in range(d)])
+    w = np.ones(R, dtype=np.int64) if signs is None else np.array([1 if s >= 0 else 7 for s in signs], dtype=np.int64)
+    c1 = np.array([int((A[:, i] * w).sum()) % 8 for i in range(d)])
     c2 = {}
     for i, j in combinations(range(d), 2):
-        v = (-int((A[:, i] & A[:, j]).sum())) % 4
+        v = (-int(((A[:, i] & A[:, j]) * w).sum())) % 4
         if v % 2 == 1: c2[(i, j)] = v
     c3 = set()
     for i, j, k in combinations(range(d), 3):
-        if int((A[:, i] & A[:, j] & A[:, k]).sum()) % 2 == 1:
+        if int(((A[:, i] & A[:, j] & A[:, k]) * w).sum()) % 2 == 1:
             c3.add((i, j, k))
     return c1, c2, c3
 
@@ -310,11 +311,14 @@ def cs_guided_fgs(init_terms, cs_pairs, max_steps=160, restarts=3, seed=42, w_cc
                 if cur_cost < best_cost: best, best_cost = list(cur), cur_cost
     return best, best_cost
 
-def _compute_residual_clifford_mod8(A, t1_idxs, cs_pairs, fgs_terms, d):
+def _compute_residual_clifford_mod8(A, t1_idxs, cs_pairs, emitted_ccz_bases, d, signs=None):
     """
     Algebraically computes the exact residual diagonal Clifford phase
     Delta(x) = (target(x) - synth_nonclifford(x)) mod 8
     using weight-1 and weight-2 basis probes (polynomial time for any d).
+    IMPORTANT: emitted_ccz_bases must be the EXACT (um, vm, wm) triples emitted into
+    OpenQASM 3.0 (AFTER GL(3,2) basis selection), because 4*(u*v*w) mod 8 is NOT
+    basis-invariant in its degree-1 and degree-2 parts.
     Returns (lin_mod8, quad_cz_pairs) or (None, None) if non-Clifford residual exists.
     """
     if d == 0:
@@ -330,14 +334,19 @@ def _compute_residual_clifford_mod8(A, t1_idxs, cs_pairs, fgs_terms, d):
             probes.append(v)
             pair_list.append((i, j))
     P = np.array(probes, dtype=np.uint8)
-    target_p = ((P @ A.T) & 1).sum(axis=1) % 8
+    par = (P @ A.T) & 1
+    if signs is None:
+        target_p = par.sum(axis=1) % 8
+    else:
+        w = np.array([1 if s >= 0 else 7 for s in signs], dtype=np.int64)
+        target_p = (par @ w) % 8
     synth_p = np.zeros(len(probes), dtype=np.int64)
     for i in t1_idxs:
         synth_p = (synth_p + P[:, i]) % 8
     for u, v in cs_pairs:
         synth_p = (synth_p + 2 * (((P @ u) & 1) & ((P @ v) & 1))) % 8
-    for a, b, c in fgs_terms:
-        va, vb, vc = _m2v(a, d), _m2v(b, d), _m2v(c, d)
+    for um, vm, wm in emitted_ccz_bases:
+        va, vb, vc = _m2v(um, d), _m2v(vm, d), _m2v(wm, d)
         synth_p = (synth_p + 4 * (((P @ va) & 1) & ((P @ vb) & 1) & ((P @ vc) & 1))) % 8
     delta = (target_p - synth_p) % 8
     lin_mod8 = [int(delta[i]) for i in range(d)]
@@ -360,11 +369,11 @@ def compile_clifford_t_clique(pauli_list, fgs_steps=160, darboux_trials=3, verif
     Returns (qasm3_ops, stats_dict).
     """
     n_qubits = len(pauli_list[0])
-    cliff_U, A_full, _ = diagonalize_clique_clifford(pauli_list)
+    cliff_U, A_full, signs = diagonalize_clique_clifford(pauli_list)
     # Restrict to active qubit columns
     active_cols = [q for q in range(n_qubits) if np.any(A_full[:, q])]
     A = A_full[:, active_cols]; d = len(active_cols)
-    c1, c2, c3 = exact_phase_poly_mod8(A)
+    c1, c2, c3 = exact_phase_poly_mod8(A, signs)
     t1_idxs = [i for i in range(d) if c1[i] % 2 == 1]
 
     rng = random.Random(123)
@@ -384,23 +393,40 @@ def compile_clifford_t_clique(pauli_list, fgs_steps=160, darboux_trials=3, verif
     abs_cnt, match_ccz = gl32_cs_absorption(cs_pairs, fgs_terms)
     cs_net = len(cs_pairs) - abs_cnt
 
-    # Exact residual diagonal Clifford corrections (S/Z/Sdg/CZ, 0 T-cost)
-    lin_mod8, quad_cz_pairs = _compute_residual_clifford_mod8(A, t1_idxs, cs_pairs, fgs_terms, d)
+    # Finalize the EXACT emitted CCZ bases (um, vm, wm) FIRST (after GL(3,2) CS absorption)
+    absorbed_cs_idxs = set(match_ccz.values())
+    emitted_ccz_plan = []
+    for ci, V in enumerate(fgs_terms):
+        if ci in match_ccz:
+            u_vec, v_vec = cs_pairs[match_ccz[ci]]
+            um, vm = _v2m(u_vec), _v2m(v_vec)
+            wm = next(x for x in _sub7(V) if x not in (um, vm, um ^ vm))
+            has_free_s = True
+        else:
+            um, vm, wm = V
+            has_free_s = False
+        emitted_ccz_plan.append((um, vm, wm, has_free_s))
+    emitted_ccz_bases = [(um, vm, wm) for um, vm, wm, _ in emitted_ccz_plan]
 
-    # Strict verification: exact mod-8 phase equality (target == synth_with_clifford mod 8)
+    # Exact residual diagonal Clifford corrections computed AGAINST the finalized emitted bases!
+    lin_mod8, quad_cz_pairs = _compute_residual_clifford_mod8(
+        A, t1_idxs, cs_pairs, emitted_ccz_bases, d, signs=signs
+    )
+
+    # Strict verification: exact mod-8 phase equality using finalized emitted bases & signs
     ok = (lin_mod8 is not None)
     if verify and ok:
         rec = set()
-        for a, b, c in fgs_terms: rec ^= wedge3(_m2v(a, d), _m2v(b, d), _m2v(c, d))
+        for um, vm, wm in emitted_ccz_bases: rec ^= wedge3(_m2v(um, d), _m2v(vm, d), _m2v(wm, d))
         if rec != c3_rem: ok = False
         if ok and d <= 10:
             X = ((np.arange(1 << d)[:, None] >> np.arange(d)[None, :]) & 1).astype(np.uint8)
-            target = eval_phase_from_A(A)
+            target = eval_phase_from_A(A, signs)
             synth = np.zeros(1 << d, dtype=np.int64)
             for i in t1_idxs: synth = (synth + X[:, i]) % 8
             for u, v in cs_pairs: synth = (synth + 2 * (((X @ u) & 1) & ((X @ v) & 1))) % 8
-            for a, b, c in fgs_terms:
-                va, vb, vc = _m2v(a, d), _m2v(b, d), _m2v(c, d)
+            for um, vm, wm in emitted_ccz_bases:
+                va, vb, vc = _m2v(um, d), _m2v(vm, d), _m2v(wm, d)
                 synth = (synth + 4 * (((X @ va) & 1) & ((X @ vb) & 1) & ((X @ vc) & 1))) % 8
             for i, val in enumerate(lin_mod8):
                 if val: synth = (synth + val * X[:, i]) % 8
@@ -419,17 +445,7 @@ def compile_clifford_t_clique(pauli_list, fgs_steps=160, darboux_trials=3, verif
             elif val == 6: ops.append(f"sdg q[{active_cols[i]}];")
         for i, j in quad_cz_pairs:
             ops.append(f"cz q[{active_cols[i]}], q[{active_cols[j]}];")
-    absorbed_cs_idxs = set(match_ccz.values())
-    for ci, V in enumerate(fgs_terms):
-        if ci in match_ccz:
-            u_vec, v_vec = cs_pairs[match_ccz[ci]]
-            um, vm = _v2m(u_vec), _v2m(v_vec)
-            # Pick w in V \ span(u, v)
-            wm = next(x for x in _sub7(V) if x not in (um, vm, um ^ vm))
-            has_free_s = True
-        else:
-            um, vm, wm = V
-            has_free_s = False
+    for um, vm, wm, has_free_s in emitted_ccz_plan:
         comp = []
         for bit in range(d):
             if (um >> bit) & 1: comp.append(f"cx q[{active_cols[bit]}], anc[0];")

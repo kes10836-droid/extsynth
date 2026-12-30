@@ -78,10 +78,14 @@ def unitary_distance_up_to_phase(U1, U2):
     idx = np.unravel_index(np.argmax(np.abs(U1)), U1.shape)
     return float(np.max(np.abs(U1 * (U2[idx] / U1[idx]) - U2)))
 
-def eval_phase_from_A(A):
-    _, d = A.shape
+def eval_phase_from_A(A, signs=None):
+    R, d = A.shape
     X = ((np.arange(1 << d)[:, None] >> np.arange(d)[None, :]) & 1).astype(np.uint8)
-    return ((X @ A.T) & 1).sum(axis=1) % 8
+    par = (X @ A.T) & 1
+    if signs is None:
+        return par.sum(axis=1) % 8
+    w = np.array([1 if s >= 0 else 7 for s in signs], dtype=np.int64)
+    return (par @ w) % 8
 
 def is_clifford_phase(diff_mod8, d):
     f = diff_mod8.astype(np.int64).copy()
