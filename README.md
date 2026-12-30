@@ -5,13 +5,13 @@
 [![OpenQASM 3.0](https://img.shields.io/badge/OpenQASM-3.0-informational.svg)](https://openqasm.com/)
 [![Zero Heavy SDK](https://img.shields.io/badge/dependencies-numpy%20%2B%20scipy-success.svg)](#installation)
 
-**`extsynth` v2.0.0** is a lightweight, zero-SDK-dependency fault-tolerant quantum compiler for molecular electronic-structure Hamiltonians and discrete Clifford+$T$ phase polynomials, exporting standards-compliant **OpenQASM 3.0** with built-in exact unitary and strict $\bmod 8$ phase verification.
+**`extsynth` v2.1.0** is a lightweight, zero-SDK-dependency fault-tolerant quantum compiler for molecular electronic-structure Hamiltonians and discrete Clifford+$T$ phase polynomials, exporting standards-compliant **OpenQASM 3.0** with built-in exact unitary and strict $\bmod 8$ phase verification.
 
 - **Preprint (Zenodo, v1.2.0, Open Access CC BY 4.0):** [Exterior-Algebraic Compilation of Quantum Chemistry Hamiltonians: Affine Support Collapse and Free GL(3,2) CS-Absorption](https://zenodo.org/records/25657716) — Version DOI: `10.5281/zenodo.25657716` | Concept DOI (all versions): `10.5281/zenodo.25629810`
 
 > **Dual Licensing:** `extsynth` is free and open-source for academic research, laboratories, and AGPLv3-compatible projects under the **GNU AGPLv3**. Commercial entities integrating `extsynth` into proprietary quantum compilers, cloud services, or closed-source SDKs without AGPLv3 source disclosure require a commercial license. See [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md).
 
-## What's New in v1.1.0
+## What's New in v2.1.0
 
 - **$O(md)$ Walsh–Hadamard Algebraic Detector (Arbitrary Rank $d$):** Replaced the $2^d$ state-enumeration cutoff ($d \le 10$) in Engine A with exact $O(md)$ hashing + iterative subspace doubling (Proposition 3.3 of the preprint), enabling affine support collapse at arbitrary active rank (e.g., `240 T` at rank 11 vs. `5,214 T` in v1.0.0).
 - **Exact Residual Clifford Emission & Strict $\bmod 8$ Verification (Engine B):** Engine B now computes and emits exact residual diagonal Clifford corrections ($S, Z, S^\dagger, \mathrm{CZ}$ at $0$ $T$-cost) into OpenQASM 3.0 and verifies strict $\bmod 8$ equality (up to global phase only).

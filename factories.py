@@ -61,9 +61,10 @@ class FactorySpec:
             cost = (15.0 / p1_acc) * (8.0 / p2_acc)
             return p1_acc * p2_acc, cost, eps2
 
-        eps_tot = (self.a_d * (p_in ** self.d_Z) * ((1.0 - p_in) ** (self.n_in - self.d_Z))) / p_acc
+        # self.a_d stores exact max marginal leading error count a_d^{(i)} per output
+        eps_max = (self.a_d * (p_in ** self.d_Z) * ((1.0 - p_in) ** (self.n_in - self.d_Z))) / p_acc
         cost = self.n_in / (self.n_out * p_acc)
-        return p_acc, cost, eps_tot / self.n_out
+        return p_acc, cost, eps_max
 
 
 # Verified registry: 6 new protocols beyond n=54 + exact standard baselines
@@ -73,11 +74,11 @@ FACTORY_REGISTRY: Dict[str, FactorySpec] = {
         name="CYC-127T-to-5T-d5",
         gate_type="T",
         n_in=127, n_out=5, k_qubits=5, r_stabilizers=14, N_footprint=19,
-        d_Z=5, a_d=16002, p_star_per=0.06800,
+        d_Z=5, a_d=8126, p_star_per=0.06800,
         exact_points={
-            1e-3: (0.880653, 28.8422, 3.279e-12),
-            3e-4: (0.962609, 26.3866, 7.833e-15),
-            1e-4: (0.987380, 25.7246, 3.208e-17),
+            1e-3: (0.880653, 28.8422, 8.333e-12),
+            3e-4: (0.962609, 26.3866, 1.988e-14),
+            1e-4: (0.987380, 25.7246, 8.136e-17),
         },
         source="Kiselov (2026), Hybrid Cyclic-G0 S0=[1,3]",
     ),
@@ -85,11 +86,11 @@ FACTORY_REGISTRY: Dict[str, FactorySpec] = {
         name="CANON-93T-to-3T-d5",
         gate_type="T",
         n_in=93, n_out=3, k_qubits=3, r_stabilizers=15, N_footprint=18,
-        d_Z=5, a_d=1023, p_star_per=0.09821,
+        d_Z=5, a_d=651, p_star_per=0.09821,
         exact_points={
-            1e-3: (0.911152, 34.0229, 3.494e-13),
-            3e-4: (0.972481, 31.8772, 8.359e-16),
-            1e-4: (0.990742, 31.2897, 3.418e-18),
+            1e-3: (0.911152, 34.0229, 6.675e-13),
+            3e-4: (0.972481, 31.8772, 1.594e-15),
+            1e-4: (0.990742, 31.2897, 6.517e-18),
         },
         source="Kiselov (2026), Canonical #B=0 Cyclic-G0 S0=[1,9]",
     ),
@@ -109,11 +110,11 @@ FACTORY_REGISTRY: Dict[str, FactorySpec] = {
         name="RM26-64T-to-2CCZ-d4",
         gate_type="CCZ",
         n_in=64, n_out=2, k_qubits=6, r_stabilizers=7, N_footprint=13,
-        d_Z=4, a_d=9968, p_star_per=None,
+        d_Z=4, a_d=8512, p_star_per=None,
         exact_points={
-            1e-3: (0.937975, 34.1160, 5.006e-09),
-            3e-4: (0.980982, 32.6204, 4.042e-11),
-            1e-4: (0.993620, 32.2055, 4.987e-13),
+            1e-3: (0.937975, 34.1160, 8.547e-09),
+            3e-4: (0.980982, 32.6204, 6.906e-11),
+            1e-4: (0.993620, 32.2055, 8.522e-13),
         },
         source="Kiselov (2026), RM(1,6)/RM(2,6) compact 13-qubit 2*CCZ",
     ),
@@ -250,7 +251,7 @@ def estimate_circuit_budget(
             gtype, p_in=p_in, target_eps=per_gate_eps, max_qubits=max_qubits
         )
         rounds = math.ceil(count / spec.n_out)
-        raw_t = count * cost_per_out
+        raw_t = rounds * (spec.n_in / p_acc)
         total_raw_t += raw_t
         total_eps += count * eps_per_out
         selections[gtype] = {

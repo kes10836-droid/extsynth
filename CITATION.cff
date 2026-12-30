@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "extsynth: Exterior-Algebraic Fault-Tolerant Quantum Chemistry Compiler"
 message: "If you use extsynth in your research, please cite the software and accompanying Zenodo preprint."
 type: software
-version: "1.1.0"
+version: "2.1.0"
 date-released: "2026-12-26"
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/kes10836-droid/extsynth"
