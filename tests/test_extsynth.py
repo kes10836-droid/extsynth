@@ -134,3 +134,41 @@ class TestExtSynthV1(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class TestExtSynthV21(unittest.TestCase):
+    def test_engine_b_127_exhaustive_qasm_unitary(self):
+        from itertools import combinations
+        import numpy as np
+        from extsynth.clifford_t import compile_clifford_t_clique
+        from extsynth.verify import simulate_qasm3_unitary, exact_pauli_sum_unitary, unitary_distance_up_to_phase
+        paulis_7 = ["ZII", "IZI", "IIZ", "ZZI", "ZIZ", "IZZ", "ZZZ"]
+        for r in range(1, 8):
+            for sub in combinations(paulis_7, r):
+                ops, st = compile_clifford_t_clique(list(sub))
+                self.assertTrue(st["verified"], f"verified=False on {sub}")
+                U_q = simulate_qasm3_unitary(ops, 3, 3)
+                U_t = exact_pauli_sum_unitary(list(sub), [1.0] * len(sub), np.pi / 8.0)
+                dist = unitary_distance_up_to_phase(U_q, U_t)
+                self.assertLess(dist, 1e-10, f"Unitary mismatch {dist} on {sub}")
+
+    def test_engine_b_commuting_xyz_cliques(self):
+        import numpy as np
+        from extsynth.clifford_t import compile_clifford_t_clique
+        from extsynth.verify import simulate_qasm3_unitary, exact_pauli_sum_unitary, unitary_distance_up_to_phase
+        for clq in [["XXI", "YYI", "ZZI"], ["XYI", "YXI", "IIZ"], ["XXX", "ZZI", "IZZ", "ZIZ"]]:
+            ops, st = compile_clifford_t_clique(clq)
+            self.assertTrue(st["verified"], f"verified=False on {clq}")
+            U_q = simulate_qasm3_unitary(ops, 3, 3)
+            U_t = exact_pauli_sum_unitary(clq, [1.0] * len(clq), np.pi / 8.0)
+            self.assertLess(unitary_distance_up_to_phase(U_q, U_t), 1e-10, f"Mismatch on {clq}")
+
+    def test_factories_exact_marginals(self):
+        from extsynth.factories import FACTORY_REGISTRY, estimate_circuit_budget
+        _, _, eps_127 = FACTORY_REGISTRY["CYC-127T-to-5T-d5"].evaluate(1e-3)
+        self.assertAlmostEqual(eps_127, 8.333e-12, delta=1e-14)
+        _, _, eps_93 = FACTORY_REGISTRY["CANON-93T-to-3T-d5"].evaluate(1e-3)
+        self.assertAlmostEqual(eps_93, 6.675e-13, delta=1e-15)
+        b = estimate_circuit_budget(t_count=1, p_in=1e-3, target_circuit_eps=1e-11)
+        self.assertGreater(b["selections"]["T"]["rounds_expected"], 1.0)
