@@ -130,6 +130,54 @@ FACTORY_REGISTRY: Dict[str, FactorySpec] = {
         },
         source="Kiselov (2026), +1 Parity Extension Theorem",
     ),
+    "CYC-255T-to-5CCZ-d5": FactorySpec(
+        name="CYC-255T-to-5CCZ-d5",
+        gate_type="CCZ",
+        n_in=255, n_out=5, k_qubits=15, r_stabilizers=16, N_footprint=31,
+        d_Z=5, a_d=119072, p_star_per=0.05,
+        exact_points={
+            1e-3: (0.774818, 65.8219, 1.2481e-10),
+            3e-4: (0.926342, 55.0552, 2.9342e-13),
+            1e-4: (0.974821, 52.3173, 1.1963e-15),
+        },
+        source="Kiselov (2026), v2.0 G0-free cyclotomic clique 5*CCZ (d_Z=5)",
+    ),
+    "CYC-255T-to-3CCZ-d7": FactorySpec(
+        name="CYC-255T-to-3CCZ-d7",
+        gate_type="CCZ",
+        n_in=255, n_out=3, k_qubits=9, r_stabilizers=24, N_footprint=33,
+        d_Z=7, a_d=740008, p_star_per=0.05,
+        exact_points={
+            1e-3: (0.774818, 109.7032, 7.6891e-16),
+            3e-4: (0.926342, 91.7587, 1.6370e-19),
+            1e-4: (0.974821, 87.1955, 7.4283e-23),
+        },
+        source="Kiselov (2026), v2.0 single-level d_Z=7 3*CCZ (dominates 2-level baseline)",
+    ),
+    "CYC-511T-to-8CCZ-d7": FactorySpec(
+        name="CYC-511T-to-8CCZ-d7",
+        gate_type="CCZ",
+        n_in=511, n_out=8, k_qubits=24, r_stabilizers=27, N_footprint=51,
+        d_Z=7, a_d=13297315, p_star_per=0.05,
+        exact_points={
+            1e-3: (0.599742, 106.5041, 1.4283e-14),
+            3e-4: (0.857853, 74.4592, 2.9702e-18),
+            1e-4: (0.950181, 67.2240, 1.3391e-21),
+        },
+        source="Kiselov (2026), v2.0 single-level d_Z=7 8*CCZ (lowest T/CCZ at d_Z=7)",
+    ),
+    "RM28-256sqrtT-to-2CCCZ-d4": FactorySpec(
+        name="RM28-256sqrtT-to-2CCCZ-d4",
+        gate_type="CCCZ",
+        n_in=256, n_out=2, k_qubits=8, r_stabilizers=9, N_footprint=17,
+        d_Z=4, a_d=665920, p_star_per=0.05,
+        exact_points={
+            1e-3: (0.774043, 165.3654, 5.9610e-07),
+            3e-4: (0.926064, 138.2193, 4.8050e-09),
+            1e-4: (0.974724, 131.3193, 5.9263e-11),
+        },
+        source="Kiselov (2026), v2.0 RM(2,8)/RM(1,8) C_8 exact mod-16 Level-4 2*CCCZ",
+    ),
     # --- Standard Literature Baselines ---
     "15-to-1-d3": FactorySpec(
         name="15-to-1-d3",
@@ -305,7 +353,7 @@ if __name__ == "__main__":
     print(json.dumps(b3, indent=2))
     assert b3["selections"]["T"]["factory"] == "CYC-127T-to-5T-d5"
     assert b3["selections"]["CS"]["factory"] == "HYBRID-93T-to-CS-d5"
-    assert b3["selections"]["CCZ"]["factory"] == "15-to-1->8T-CCZ-d6"
+    assert b3["selections"]["CCZ"]["factory"] == "CYC-511T-to-8CCZ-d7"
 
     # Scenario 4: Verify catalog matrix loader
     cat_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "msd_beyond54_catalog.json")
