@@ -5,7 +5,7 @@
 [![OpenQASM 3.0](https://img.shields.io/badge/OpenQASM-3.0-informational.svg)](https://openqasm.com/)
 [![Zero Heavy SDK](https://img.shields.io/badge/dependencies-numpy%20%2B%20scipy-success.svg)](#installation)
 
-**`extsynth` v1.1.0** is a lightweight, zero-SDK-dependency fault-tolerant quantum compiler for molecular electronic-structure Hamiltonians and discrete Clifford+$T$ phase polynomials, exporting standards-compliant **OpenQASM 3.0** with built-in exact unitary and strict $\bmod 8$ phase verification.
+**`extsynth` v2.0.0** is a lightweight, zero-SDK-dependency fault-tolerant quantum compiler for molecular electronic-structure Hamiltonians and discrete Clifford+$T$ phase polynomials, exporting standards-compliant **OpenQASM 3.0** with built-in exact unitary and strict $\bmod 8$ phase verification.
 
 - **Preprint (Zenodo, v1.2.0, Open Access CC BY 4.0):** [Exterior-Algebraic Compilation of Quantum Chemistry Hamiltonians: Affine Support Collapse and Free GL(3,2) CS-Absorption](https://zenodo.org/records/25657716) — Version DOI: `10.5281/zenodo.25657716` | Concept DOI (all versions): `10.5281/zenodo.25629810`
 
